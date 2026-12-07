@@ -111,7 +111,7 @@ export function CodingArena() {
             const isNewline = ch === '\n';
             const isSpace = ch === ' ';
 
-            const displayGlyph = isSpace ? '' : isNewline ? '<Enter>' : ch;
+            const displayGlyph = isSpace ? ' ' : isNewline ? '<Enter>' : ch;
 
             let color = 'var(--text-muted)';
             if (isTyped) {
