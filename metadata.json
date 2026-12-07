@@ -1,0 +1,6 @@
+{
+  "name": "SYNTAX RUSH",
+  "description": "Competitive Syntax Trainer for Rookie Devs — 90 progressive Python, JavaScript, and HTML/CSS code-typing levels with Web Audio synth, Neumorphic Soft UI, and AI Coach.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
