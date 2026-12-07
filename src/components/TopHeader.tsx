@@ -70,27 +70,6 @@ export function TopHeader() {
 
         <button
           type="button"
-          onClick={() => setActiveModal('supabase')}
-          className="neu-keycap rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
-          title="Supabase Cloud Sync"
-        >
-          <Cloud
-            className="w-4 h-4 shrink-0"
-            style={{
-              color: supabase.isConfigured ? 'var(--cyber-cyan)' : 'var(--text-muted)',
-            }}
-          />
-          <span className="hidden md:inline">
-            {supabase.syncing
-              ? 'Syncing...'
-              : supabase.isConfigured
-                ? 'Cloud Ready'
-                : 'Cloud'}
-          </span>
-        </button>
-
-        <button
-          type="button"
           onClick={() => setActiveModal('coach')}
           className="neu-keycap rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
         >
