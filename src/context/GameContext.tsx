@@ -27,13 +27,40 @@ function createBlankProgress(callsign: string, passwordHash = ''): PlayerProgres
     bestWpm: 0,
     bestAccuracy: 100,
     bestStreak: 0,
-    unlocked: { python: 0, javascript: 0, htmlcss: 0 },
+    unlocked: { python: 0, javascript: 0, htmlcss: 0, c: 0, cpp: 0, java: 0 },
     stars: {
       python: Array(30).fill(0),
       javascript: Array(30).fill(0),
       htmlcss: Array(30).fill(0),
+      c: Array(30).fill(0),
+      cpp: Array(30).fill(0),
+      java: Array(30).fill(0),
     },
     runHistory: [],
+  };
+}
+
+function normalizeProgress(raw: PlayerProgress): PlayerProgress {
+  const base = createBlankProgress(raw.callsign || 'Player', raw.passwordHash || '');
+  const ensureStars = (arr?: number[]) =>
+    Array.from({ length: 30 }, (_, idx) => (Array.isArray(arr) ? Number(arr[idx] || 0) : 0));
+
+  return {
+    ...base,
+    ...raw,
+    unlocked: {
+      ...base.unlocked,
+      ...(raw.unlocked || {}),
+    },
+    stars: {
+      python: ensureStars(raw.stars?.python),
+      javascript: ensureStars(raw.stars?.javascript),
+      htmlcss: ensureStars(raw.stars?.htmlcss),
+      c: ensureStars(raw.stars?.c),
+      cpp: ensureStars(raw.stars?.cpp),
+      java: ensureStars(raw.stars?.java),
+    },
+    runHistory: Array.isArray(raw.runHistory) ? raw.runHistory.slice(0, 25) : [],
   };
 }
 
@@ -43,7 +70,14 @@ function loadAccountsRegistry(): Record<string, PlayerProgress> {
     const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, PlayerProgress>;
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+    const normalized: Record<string, PlayerProgress> = {};
+    Object.entries(parsed).forEach(([k, v]) => {
+      if (v && typeof v === 'object') {
+        normalized[k] = normalizeProgress(v);
+      }
+    });
+    return normalized;
   } catch {
     return {};
   }
@@ -319,7 +353,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         if (cloudRow) {
           const restored: PlayerProgress =
             cloudRow.progress_json && cloudRow.progress_json.callsign
-              ? cloudRow.progress_json
+              ? normalizeProgress(cloudRow.progress_json)
               : {
                   ...createBlankProgress(cloudRow.callsign, cloudRow.password_hash),
                   totalScore: cloudRow.total_score,

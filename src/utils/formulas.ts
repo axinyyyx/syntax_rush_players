@@ -34,7 +34,7 @@ export function calculateStars(accuracy: number, wpm: number): 1 | 2 | 3 {
 }
 
 export function countClearedLevels(progress: PlayerProgress): number {
-  const langs: LanguageId[] = ['python', 'javascript', 'htmlcss'];
+  const langs: LanguageId[] = ['python', 'c', 'cpp', 'java', 'javascript', 'htmlcss'];
   return langs.reduce(
     (sum, lang) => sum + (progress.stars[lang]?.filter((s) => s > 0).length ?? 0),
     0,
@@ -42,7 +42,7 @@ export function countClearedLevels(progress: PlayerProgress): number {
 }
 
 export function countTotalStars(progress: PlayerProgress): number {
-  const langs: LanguageId[] = ['python', 'javascript', 'htmlcss'];
+  const langs: LanguageId[] = ['python', 'c', 'cpp', 'java', 'javascript', 'htmlcss'];
   return langs.reduce(
     (sum, lang) => sum + (progress.stars[lang]?.reduce((acc, s) => acc + s, 0) ?? 0),
     0,
@@ -58,12 +58,47 @@ export function calculateRankRp(
   return Math.round(totalScore + bestWpm * 18 + bestAccuracy * 8 + clearedCount * 120);
 }
 
+export const RANK_TIER_GUIDE: Array<{
+  tier: RankTier;
+  label: string;
+  minAcc: number;
+  minWpm: number;
+}> = [
+  { tier: 'S', label: 'Grandmaster', minAcc: 97, minWpm: 52 },
+  { tier: 'A+', label: 'Elite', minAcc: 95, minWpm: 42 },
+  { tier: 'A', label: 'Pro', minAcc: 92, minWpm: 34 },
+  { tier: 'B+', label: 'Senior', minAcc: 88, minWpm: 26 },
+  { tier: 'B', label: 'Builder', minAcc: 84, minWpm: 18 },
+  { tier: 'C+', label: 'Apprentice', minAcc: 78, minWpm: 10 },
+  { tier: 'C', label: 'Rookie', minAcc: 0, minWpm: 0 },
+];
+
 export function getRankTier(bestAccuracy: number, bestWpm: number): RankTier {
-  if (bestAccuracy >= 98 && bestWpm >= 55) return 'S+';
-  if (bestAccuracy >= 95 && bestWpm >= 40) return 'S';
-  if (bestAccuracy >= 90 && bestWpm >= 28) return 'A';
-  if (bestAccuracy >= 82 && bestWpm >= 18) return 'B';
+  if (bestAccuracy >= 97 && bestWpm >= 52) return 'S';
+  if (bestAccuracy >= 95 && bestWpm >= 42) return 'A+';
+  if (bestAccuracy >= 92 && bestWpm >= 34) return 'A';
+  if (bestAccuracy >= 88 && bestWpm >= 26) return 'B+';
+  if (bestAccuracy >= 84 && bestWpm >= 18) return 'B';
+  if (bestAccuracy >= 78 && bestWpm >= 10) return 'C+';
   return 'C';
+}
+
+export function getRankTierColor(tier: RankTier): string {
+  switch (tier) {
+    case 'S':
+      return 'var(--amber-warn)';
+    case 'A+':
+    case 'A':
+      return 'var(--accent-primary)';
+    case 'B+':
+    case 'B':
+      return 'var(--cyber-cyan)';
+    case 'C+':
+      return 'var(--neon-green)';
+    case 'C':
+    default:
+      return 'var(--text-muted)';
+  }
 }
 
 export function formatMistakeKeyLabel(expectedChar: string): string {

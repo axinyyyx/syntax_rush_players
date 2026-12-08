@@ -5,6 +5,8 @@ import {
   calculateRankRp,
   countClearedLevels,
   getRankTier,
+  getRankTierColor,
+  RANK_TIER_GUIDE,
 } from '../../utils/formulas';
 
 export function RankRivalsModal() {
@@ -65,7 +67,7 @@ export function RankRivalsModal() {
           label: 'Cleared Levels',
           me: clearedCount,
           them: rival.clearedCount,
-          format: (n: number) => `${n}/90`,
+          format: (n: number) => `${n}/180`,
         },
       ]
     : [];
@@ -112,13 +114,13 @@ export function RankRivalsModal() {
           <div className="flex items-center gap-3">
             <div
               className="neu-raised-sm w-12 h-12 rounded-xl flex items-center justify-center font-display text-xl font-bold shrink-0"
-              style={{ color: 'var(--accent-primary)' }}
+              style={{ color: getRankTierColor(myTier) }}
             >
               {myTier}
             </div>
             <div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Rank Tier
+                {RANK_TIER_GUIDE.find((t) => t.tier === myTier)?.label ?? 'Rookie'} Tier
               </p>
               <p className="font-bold text-sm truncate max-w-[120px]">{progress.callsign}</p>
             </div>
@@ -153,7 +155,7 @@ export function RankRivalsModal() {
               Cleared
             </p>
             <p className="font-code text-base font-bold tabular-nums">
-              {clearedCount}/90
+              {clearedCount}/180
             </p>
           </div>
         </div>
@@ -181,6 +183,7 @@ export function RankRivalsModal() {
                 <div className="flex flex-col gap-2 max-h-44 overflow-y-auto pr-1">
                   {leaderboard.map((entry, idx) => {
                     const isSelected = rival?.usernameKey === entry.usernameKey;
+                    const entryTier = getRankTier(entry.bestAccuracy, entry.bestWpm);
                     return (
                       <button
                         key={entry.usernameKey}
@@ -193,6 +196,12 @@ export function RankRivalsModal() {
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="font-code font-bold tabular-nums" style={{ color: 'var(--text-muted)' }}>
                             #{idx + 1}
+                          </span>
+                          <span
+                            className="font-display font-bold w-6 text-center shrink-0"
+                            style={{ color: getRankTierColor(entryTier) }}
+                          >
+                            {entryTier}
                           </span>
                           <span className="font-semibold truncate">{entry.callsign}</span>
                           <span style={{ color: 'var(--text-muted)' }}>
@@ -288,6 +297,23 @@ export function RankRivalsModal() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* 7-Tier Rank Scale Legend */}
+        <div className="neu-inset rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-code">
+          <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
+            Rank Scale:
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {RANK_TIER_GUIDE.map((item) => (
+              <span key={item.tier} className="whitespace-nowrap">
+                <strong style={{ color: getRankTierColor(item.tier) }}>{item.tier}</strong>{' '}
+                <span style={{ color: 'var(--text-muted)' }}>
+                  {item.minWpm > 0 ? `${item.minAcc}% / ${item.minWpm}+ WPM` : 'Starter'}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       </div>

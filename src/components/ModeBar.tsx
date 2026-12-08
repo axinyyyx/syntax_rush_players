@@ -1,19 +1,14 @@
-import { ChevronLeft, ChevronRight, RotateCcw, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, Star } from 'lucide-react';
 import { CAMPAIGNS } from '../data/campaigns';
+import { LANGUAGE_LIST, LANGUAGE_META_MAP } from '../data/languageMeta';
 import { useGame } from '../context/GameContext';
-import type { LanguageId } from '../types/game';
-
-const LANG_OPTIONS: Array<{ id: LanguageId; label: string }> = [
-  { id: 'python', label: 'Python' },
-  { id: 'javascript', label: 'JavaScript' },
-  { id: 'htmlcss', label: 'HTML / CSS' },
-];
 
 export function ModeBar() {
   const { progress, typingState, selectLanguage, selectLevel, retryLevel } = useGame();
   const { lang, levelIndex } = typingState;
 
   const currentLevel = CAMPAIGNS[lang][levelIndex];
+  const currentMeta = LANGUAGE_META_MAP[lang];
   const levelStars = progress.stars[lang]?.[levelIndex] ?? 0;
   const maxUnlocked = progress.unlocked[lang] ?? 0;
 
@@ -30,8 +25,8 @@ export function ModeBar() {
       className="neu-raised rounded-2xl px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3"
     >
       {/* Language Tabs */}
-      <div className="flex items-center gap-2" role="tablist" aria-label="Programming language">
-        {LANG_OPTIONS.map((opt) => {
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Programming language">
+        {LANGUAGE_LIST.map((opt) => {
           const isActive = opt.id === lang;
           return (
             <button
@@ -129,6 +124,19 @@ export function ModeBar() {
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Retry</span>
           </button>
+
+          <a
+            href={currentMeta.docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${currentMeta.docsLabel}`}
+            title={`Open ${currentMeta.docsLabel}`}
+            className="neu-keycap rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px]"
+            style={{ color: 'var(--cyber-cyan)' }}
+          >
+            <span>Docs</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </section>

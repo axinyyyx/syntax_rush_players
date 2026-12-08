@@ -1,4 +1,4 @@
-export type LanguageId = 'python' | 'javascript' | 'htmlcss';
+export type LanguageId = 'python' | 'javascript' | 'htmlcss' | 'c' | 'cpp' | 'java';
 
 export type DifficultyTier = 'Easy' | 'Moderate' | 'Hard';
 
@@ -17,7 +17,7 @@ export interface TopicKnowledgeEntry {
 }
 
 export interface RunHistoryItem {
-  mode: 'PYTHON' | 'JAVASCRIPT' | 'HTMLCSS';
+  mode: 'PYTHON' | 'JAVASCRIPT' | 'HTMLCSS' | 'C' | 'CPP' | 'JAVA';
   title: string;
   wpm: number;
   acc: number;
@@ -63,7 +63,7 @@ export interface TypingState {
   roundMistakes: Record<string, number>;
 }
 
-export type RankTier = 'S+' | 'S' | 'A' | 'B' | 'C';
+export type RankTier = 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C';
 
 export interface PlayerLeaderboardEntry {
   usernameKey: string;
@@ -79,7 +79,15 @@ export interface PlayerLeaderboardEntry {
   updatedAt?: string;
 }
 
-export type CoachLanguage = 'en' | 'hinglish';
+export type CoachLanguage = 'both' | 'en' | 'hinglish';
+
+export interface CoachQaTurn {
+  id: string;
+  question: string;
+  english: string;
+  hinglish: string;
+  createdAt: string;
+}
 
 export interface CoachInsight {
   ready: boolean;
@@ -94,6 +102,8 @@ export interface CoachInsight {
   accuracyTip: string;
   streakTip: string;
   aiEnhanced: boolean;
+  aiEnglish?: string;
+  aiHinglish?: string;
   aiSummary?: string;
   aiError?: string;
 }

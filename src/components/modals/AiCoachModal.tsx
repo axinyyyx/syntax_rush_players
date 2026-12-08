@@ -1,33 +1,132 @@
 import React, { useState } from 'react';
-import { Bot, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 
-const PRESET_DRILLS = [
+type PresetCategory = 'speed' | 'symbols' | 'systems' | 'web';
+
+interface PresetQuestion {
+  category: PresetCategory;
+  label: string;
+  prompt: string;
+}
+
+const CATEGORY_TABS: Array<{ id: PresetCategory; label: string }> = [
+  { id: 'speed', label: 'Speed & Streaks' },
+  { id: 'symbols', label: 'Symbols & Weak Keys' },
+  { id: 'systems', label: 'C, C++ & Java' },
+  { id: 'web', label: 'Python, JS & Web' },
+];
+
+const PRESET_QUESTIONS: PresetQuestion[] = [
+  // Speed & Streaks
   {
-    label: 'Brackets & Symbols',
+    category: 'speed',
+    label: 'Reach 40+ WPM Safely',
     prompt:
-      'How can I stop mistyping brackets, quotes, and colons while coding fast under a 25s timer?',
+      'How do I push my coding speed above 40 WPM without breaking my accuracy and losing my 4x streak multiplier?',
   },
   {
-    label: 'Boost WPM Safely',
+    category: 'speed',
+    label: 'Beat 20s Hard Timer Panic',
     prompt:
-      'How do I push my WPM above 40 without breaking my accuracy and losing my 4x streak multiplier?',
+      'I panic and make typos when the 20s Hard countdown turns red. How should I pace my eyes and fingers?',
   },
   {
-    label: 'Tab & Newlines',
+    category: 'speed',
+    label: 'Smooth Tab & Enter Rhythm',
     prompt:
-      'Give me a finger-placement rhythm tip for handling Tab indentation and Enter newlines smoothly.',
+      'Give me a finger-placement rhythm tip for handling Tab 2-space indentation and Enter newlines smoothly.',
   },
   {
-    label: 'Weak-Key Drill',
+    category: 'speed',
+    label: 'Custom 60s Warm-Up Plan',
     prompt:
-      'Look at my top mistyped keys in telemetry and design a 60-second warm-up drill for me.',
+      'Based on my recent telemetry and WPM trend, design a focused 60-second warm-up routine before my next round.',
+  },
+
+  // Symbols & Weak Keys
+  {
+    category: 'symbols',
+    label: 'Stop Mistyping Brackets & ;',
+    prompt:
+      'How can I stop mistyping (), {}, [], colons, and semicolons when typing code fast?',
+  },
+  {
+    category: 'symbols',
+    label: 'Fix My Top Mistyped Keys',
+    prompt:
+      'Look at my top mistyped keys in telemetry and give me a targeted drill to fix them immediately.',
+  },
+  {
+    category: 'symbols',
+    label: 'Quotes & Backticks Accuracy',
+    prompt:
+      'I always mix up single quotes, double quotes, and backticks (`). What finger technique helps avoid those typos?',
+  },
+  {
+    category: 'symbols',
+    label: 'camelCase vs snake_case Speed',
+    prompt:
+      'How can I type Shift+underscore (_) in Python/C and camelCase capitals in Java/JS faster without slowing down?',
+  },
+
+  // C, C++ & Java
+  {
+    category: 'systems',
+    label: 'C Pointers (*ptr vs &var)',
+    prompt:
+      'Explain C pointers (*ptr vs &var) in simple beginner terms with a quick mental trick so I remember them while typing.',
+  },
+  {
+    category: 'systems',
+    label: 'C++ vector, auto & -> Tips',
+    prompt:
+      'What are the most common beginner mistakes in C++ with std::vector, references (&), and std::cout << syntax?',
+  },
+  {
+    category: 'systems',
+    label: 'Java == vs .equals() & <>',
+    prompt:
+      'Why does Java use .equals() instead of == for Strings, and how can I type generics (<>) and System.out.println faster?',
+  },
+  {
+    category: 'systems',
+    label: 'C malloc/free vs C++ unique_ptr',
+    prompt:
+      'Compare C dynamic memory (malloc/free) with C++ smart pointers (std::make_unique) for a rookie developer.',
+  },
+
+  // Python, JS & Web
+  {
+    category: 'web',
+    label: 'Python List Comprehension',
+    prompt:
+      'When should I use a Python list comprehension vs a normal for loop, and how do I read its syntax quickly?',
+  },
+  {
+    category: 'web',
+    label: 'JS Arrow =>, .map & .filter',
+    prompt:
+      'Explain JavaScript arrow functions (=>) with .map() and .filter() simply, plus tips to type => without errors.',
+  },
+  {
+    category: 'web',
+    label: 'CSS Flexbox vs Grid Guide',
+    prompt:
+      'When should I choose display: flex vs display: grid in CSS, and what properties matter most for beginners?',
+  },
+  {
+    category: 'web',
+    label: 'Python vs JS Syntax Traps',
+    prompt:
+      'When switching between Python, JavaScript, and C/Java in SYNTAX RUSH, how do I avoid mixing up colons, braces, and semicolons?',
   },
 ];
 
 export function AiCoachModal() {
-  const { activeModal, setActiveModal, aiCoach } = useGame();
+  const { activeModal, setActiveModal, aiCoach, typingState } = useGame();
   const [question, setQuestion] = useState('');
+  const [activeCategory, setActiveCategory] = useState<PresetCategory>('speed');
 
   if (activeModal !== 'coach') return null;
 
@@ -36,16 +135,21 @@ export function AiCoachModal() {
     setCoachLang,
     insight,
     aiLoading,
-    qaReply,
+    qaHistory,
     qaLoading,
     qaError,
     requestGeminiCoach,
+    clearQa,
   } = aiCoach;
+
+  const visiblePresets = PRESET_QUESTIONS.filter((item) => item.category === activeCategory);
 
   const handleAsk = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!question.trim()) return;
-    await requestGeminiCoach(question.trim());
+    const trimmed = question.trim();
+    if (!trimmed || qaLoading) return;
+    setQuestion('');
+    await requestGeminiCoach(trimmed);
   };
 
   return (
@@ -56,16 +160,31 @@ export function AiCoachModal() {
       aria-modal="true"
       aria-labelledby="ai-coach-title"
     >
-      <div className="neu-raised rounded-2xl w-full max-w-2xl max-h-[90vh] p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto">
-        <div className="flex items-center justify-between gap-3">
+      <div className="neu-raised rounded-2xl w-full max-w-3xl max-h-[90vh] p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Bot className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
-            <h2 id="ai-coach-title" className="font-display text-lg font-bold">
-              AI Syntax & Speed Mentor
-            </h2>
+            <div>
+              <h2 id="ai-coach-title" className="font-display text-lg font-bold">
+                AI Syntax & Speed Mentor
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Gemini Coach · Active Language: {typingState.lang.toUpperCase()}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCoachLang('both')}
+              className={`neu-keycap rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                coachLang === 'both' ? 'active-lang' : ''
+              }`}
+            >
+              Both (EN + Hinglish)
+            </button>
             <button
               type="button"
               onClick={() => setCoachLang('en')}
@@ -148,24 +267,40 @@ export function AiCoachModal() {
           )}
         </div>
 
-        {/* 4 Preset Drills */}
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-            4 Preset Coaching Drills
-          </span>
+        {/* Categorized Preset Questions (16 total) */}
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              16 Preset Coaching Questions
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Preset categories">
+              {CATEGORY_TABS.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`neu-keycap rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                    activeCategory === cat.id ? 'active-lang' : ''
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {PRESET_DRILLS.map((drill) => (
+            {visiblePresets.map((preset) => (
               <button
-                key={drill.label}
+                key={preset.label}
                 type="button"
                 disabled={qaLoading}
-                onClick={() => {
-                  setQuestion(drill.prompt);
-                  void requestGeminiCoach(drill.prompt);
-                }}
-                className="neu-keycap rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold cursor-pointer min-h-[42px]"
+                onClick={() => void requestGeminiCoach(preset.prompt)}
+                className="neu-keycap rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold cursor-pointer min-h-[42px] disabled:opacity-50"
               >
-                {drill.label}
+                {preset.label}
               </button>
             ))}
           </div>
@@ -177,7 +312,8 @@ export function AiCoachModal() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask your coach about syntax, finger placement, or WPM..."
+            placeholder="Apna koi bhi question pucho (English or Hinglish)..."
+            aria-label="Ask custom question to Gemini AI Coach"
             className="neu-input flex-1 rounded-xl px-4 py-2.5 text-xs sm:text-sm min-h-[44px]"
           />
           <button
@@ -187,19 +323,80 @@ export function AiCoachModal() {
             style={{ color: 'var(--accent-primary)' }}
           >
             <Send className="w-3.5 h-3.5" />
-            <span>{qaLoading ? 'Sending...' : 'Ask'}</span>
+            <span>{qaLoading ? 'Thinking...' : 'Ask Gemini'}</span>
           </button>
         </form>
 
-        {qaReply && (
-          <div className="neu-inset rounded-xl p-4 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-            {qaReply}
-          </div>
-        )}
         {qaError && (
-          <p className="text-xs font-semibold" style={{ color: 'var(--laser-pink)' }}>
+          <p className="text-xs font-semibold" style={{ color: 'var(--laser-pink)' }} role="alert">
             {qaError}
           </p>
+        )}
+
+        {/* Interactive Bilingual Q&A Conversation History */}
+        {qaHistory.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                Coach Answers ({qaHistory.length})
+              </span>
+              <button
+                type="button"
+                onClick={clearQa}
+                className="neu-keycap rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                style={{ color: 'var(--laser-pink)' }}
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Clear</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3 max-h-72 overflow-y-auto pr-1">
+              {qaHistory.map((turn) => (
+                <div key={turn.id} className="neu-inset rounded-xl p-4 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs sm:text-sm font-bold" style={{ color: 'var(--accent-primary)' }}>
+                      Q: {turn.question}
+                    </p>
+                    <span
+                      className="font-code text-[11px] shrink-0"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {turn.createdAt}
+                    </span>
+                  </div>
+
+                  {(coachLang === 'both' || coachLang === 'en') && turn.english && (
+                    <div className="space-y-1">
+                      <span
+                        className="text-[11px] font-bold uppercase tracking-wide"
+                        style={{ color: 'var(--cyber-cyan)' }}
+                      >
+                        English
+                      </span>
+                      <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                        {turn.english}
+                      </p>
+                    </div>
+                  )}
+
+                  {(coachLang === 'both' || coachLang === 'hinglish') && turn.hinglish && (
+                    <div className="space-y-1 pt-1 border-t border-black/10 dark:border-white/10">
+                      <span
+                        className="text-[11px] font-bold uppercase tracking-wide"
+                        style={{ color: 'var(--neon-green)' }}
+                      >
+                        Hinglish
+                      </span>
+                      <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                        {turn.hinglish}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>

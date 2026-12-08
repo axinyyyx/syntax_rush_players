@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import { Lock, RotateCcw, Star, X } from 'lucide-react';
+import { ExternalLink, Lock, RotateCcw, Star, X } from 'lucide-react';
 import { CAMPAIGNS } from '../../data/campaigns';
+import { LANGUAGE_LIST, LANGUAGE_META_MAP } from '../../data/languageMeta';
 import { useGame } from '../../context/GameContext';
 import type { LanguageId } from '../../types/game';
-
-const TABS: Array<{ id: LanguageId; label: string }> = [
-  { id: 'python', label: 'Python' },
-  { id: 'javascript', label: 'JavaScript' },
-  { id: 'htmlcss', label: 'HTML / CSS' },
-];
 
 export function LevelMapModal() {
   const { activeModal, setActiveModal, progress, typingState, selectLevel, resetProgress } =
@@ -19,6 +14,7 @@ export function LevelMapModal() {
   if (activeModal !== 'map') return null;
 
   const levels = CAMPAIGNS[viewLang];
+  const viewMeta = LANGUAGE_META_MAP[viewLang];
   const unlockedIdx = progress.unlocked[viewLang] ?? 0;
   const starsArr = progress.stars[viewLang] ?? Array(30).fill(0);
 
@@ -34,7 +30,7 @@ export function LevelMapModal() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 id="level-map-title" className="font-display text-lg font-bold">
-              90-Level Campaign Map
+              180-Level Campaign Map
             </h2>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               Easy (01–10 · 30s) · Moderate (11–20 · 25s) · Hard (21–30 · 20s)
@@ -55,8 +51,8 @@ export function LevelMapModal() {
 
         {/* Language Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {TABS.map((tab) => (
+          <div className="flex flex-wrap items-center gap-2">
+            {LANGUAGE_LIST.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -70,42 +66,55 @@ export function LevelMapModal() {
             ))}
           </div>
 
-          {/* 2-step Reset Save */}
-          {!confirmReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="neu-keycap rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-              style={{ color: 'var(--laser-pink)' }}
+          <div className="flex items-center gap-2">
+            <a
+              href={viewMeta.docsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neu-keycap rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              style={{ color: 'var(--cyber-cyan)' }}
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Save</span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold" style={{ color: 'var(--laser-pink)' }}>
-                Clear all stars?
-              </span>
+              <span>{viewMeta.docsLabel}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+
+            {/* 2-step Reset Save */}
+            {!confirmReset ? (
               <button
                 type="button"
-                onClick={() => {
-                  resetProgress();
-                  setConfirmReset(false);
-                }}
-                className="neu-keycap rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+                onClick={() => setConfirmReset(true)}
+                className="neu-keycap rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 style={{ color: 'var(--laser-pink)' }}
               >
-                Confirm
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Save</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="neu-keycap rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold" style={{ color: 'var(--laser-pink)' }}>
+                  Clear all stars?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetProgress();
+                    setConfirmReset(false);
+                  }}
+                  className="neu-keycap rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+                  style={{ color: 'var(--laser-pink)' }}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="neu-keycap rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 30-Level Keycap Grid */}

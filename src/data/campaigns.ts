@@ -139,8 +139,125 @@ const htmlcssRaw: RawLevel[] = [
   { title: '30. Responsive Media Query', code: '@media (max-width: 768px) {\n  .grid { grid-template-columns: 1fr; }\n}' },
 ];
 
+const cRaw: RawLevel[] = [
+  // Easy (01-10 • 30s)
+  { title: '01. Hello World Printf', code: '#include <stdio.h>\nint main() {\n  printf("Hello C\\n");\n  return 0;\n}' },
+  { title: '02. Integer Variable', code: 'int age = 21;\nprintf("%d", age);' },
+  { title: '03. Float Format Specifier', code: 'float pi = 3.14f;\nprintf("%.2f", pi);' },
+  { title: '04. Character Literal', code: "char grade = 'A';\nprintf(\"%c\", grade);" },
+  { title: '05. Sum of Two Integers', code: 'int a = 7, b = 5;\nprintf("%d", a + b);' },
+  { title: '06. Scanf Input Read', code: 'int num;\nscanf("%d", &num);' },
+  { title: '07. Modulo Remainder', code: 'int rem = 19 % 4;\nprintf("%d", rem);' },
+  { title: '08. Const Qualifier', code: 'const int MAX = 100;\nprintf("%d", MAX);' },
+  { title: '09. Integer Array', code: 'int nums[3] = {10, 20, 30};\nprintf("%d", nums[0]);' },
+  { title: '10. Char Array String', code: 'char name[] = "Ria";\nprintf("%s", name);' },
+
+  // Moderate (11-20 • 25s)
+  { title: '11. If Else Check', code: 'int score = 78;\nif (score >= 50) {\n  printf("Pass");\n} else {\n  printf("Fail");\n}' },
+  { title: '12. Switch Case Branch', code: 'switch (day) {\n  case 1: printf("Mon"); break;\n  default: printf("Day");\n}' },
+  { title: '13. For Loop Counter', code: 'for (int i = 0; i < 5; i++) {\n  printf("%d ", i);\n}' },
+  { title: '14. While Countdown', code: 'int n = 3;\nwhile (n > 0) {\n  printf("%d", n);\n  n--;\n}' },
+  { title: '15. Sizeof Array Length', code: 'int arr[4] = {1, 2, 3, 4};\nint len = sizeof(arr) / sizeof(arr[0]);' },
+  { title: '16. String Length Strlen', code: '#include <string.h>\nint n = strlen("syntax");' },
+  { title: '17. String Compare Strcmp', code: 'if (strcmp(a, b) == 0) {\n  printf("Equal");\n}' },
+  { title: '18. 2D Matrix Access', code: 'int grid[2][2] = {{1, 2}, {3, 4}};\nprintf("%d", grid[1][0]);' },
+  { title: '19. Pointer Address &', code: 'int x = 42;\nint *ptr = &x;\nprintf("%d", *ptr);' },
+  { title: '20. Dereference Mutation', code: 'int val = 10;\nint *p = &val;\n*p = 25;' },
+
+  // Hard (21-30 • 20s)
+  { title: '21. Function Prototype', code: 'int add(int a, int b) {\n  return a + b;\n}' },
+  { title: '22. Swap via Pointers', code: 'void swap(int *a, int *b) {\n  int t = *a;\n  *a = *b;\n  *b = t;\n}' },
+  { title: '23. Struct Definition', code: 'struct Player {\n  char tag[16];\n  int score;\n};' },
+  { title: '24. Typedef Struct Alias', code: 'typedef struct {\n  int x;\n  int y;\n} Point;' },
+  { title: '25. Dynamic Malloc Array', code: 'int *arr = malloc(5 * sizeof(int));\nfree(arr);' },
+  { title: '26. File Pointer Fopen', code: 'FILE *fp = fopen("log.txt", "r");\nif (fp) fclose(fp);' },
+  { title: '27. Recursive Factorial', code: 'int fact(int n) {\n  return n <= 1 ? 1 : n * fact(n - 1);\n}' },
+  { title: '28. Bitwise Mask & Shift', code: 'int mask = (1 << 3) & flags;\nprintf("%d", mask);' },
+  { title: '29. Macro Constant Define', code: '#define SQUARE(x) ((x) * (x))\nint v = SQUARE(5);' },
+  { title: '30. Pointer Arithmetic Loop', code: 'for (int *p = a; p < a + 3; p++) {\n  printf("%d ", *p);\n}' },
+];
+
+const cppRaw: RawLevel[] = [
+  // Easy (01-10 • 30s)
+  { title: '01. Cout Hello World', code: '#include <iostream>\nint main() {\n  std::cout << "Hello C++\\n";\n  return 0;\n}' },
+  { title: '02. Cin Stream Input', code: 'int age;\nstd::cin >> age;\nstd::cout << age;' },
+  { title: '03. String Variable', code: '#include <string>\nstd::string tag = "Dev";' },
+  { title: '04. Double & Bool Types', code: 'double rate = 98.5;\nbool ok = true;' },
+  { title: '05. Auto Type Deduction', code: 'auto speed = 42.5;\nstd::cout << speed;' },
+  { title: '06. Constexpr Constant', code: 'constexpr int LIMIT = 30;\nstd::cout << LIMIT;' },
+  { title: '07. Postfix Increment', code: 'int streak = 0;\nstreak++;\nstd::cout << streak;' },
+  { title: '08. Fixed Std Array', code: 'int nums[3] = {4, 8, 12};\nstd::cout << nums[1];' },
+  { title: '09. String Concatenation', code: 'std::string full = "Syntax" + std::string("Rush");' },
+  { title: '10. Ternary Conditional', code: 'int wpm = 45;\nauto tier = wpm >= 40 ? "S" : "A";' },
+
+  // Moderate (11-20 • 25s)
+  { title: '11. If Else Stream', code: 'if (hp > 0) {\n  std::cout << "Alive";\n} else {\n  std::cout << "Down";\n}' },
+  { title: '12. Std Vector Push Back', code: '#include <vector>\nstd::vector<int> v = {1, 2};\nv.push_back(3);' },
+  { title: '13. Range-Based For Loop', code: 'for (int x : nums) {\n  std::cout << x << " ";\n}' },
+  { title: '14. Vector Size Check', code: 'std::vector<int> ids = {5, 6, 7};\nstd::cout << ids.size();' },
+  { title: '15. Pass by Reference', code: 'void boost(int &score) {\n  score += 50;\n}' },
+  { title: '16. Const Reference Param', code: 'void show(const std::string &s) {\n  std::cout << s;\n}' },
+  { title: '17. Std Pair Binding', code: 'std::pair<int, int> pt = {3, 9};\nstd::cout << pt.first;' },
+  { title: '18. Std Sort Vector', code: '#include <algorithm>\nstd::sort(v.begin(), v.end());' },
+  { title: '19. Getline Full Line', code: 'std::string line;\nstd::getline(std::cin, line);' },
+  { title: '20. While Loop Pop', code: 'while (!v.empty()) {\n  v.pop_back();\n}' },
+
+  // Hard (21-30 • 20s)
+  { title: '21. Class & Public Method', code: 'class Hero {\npublic:\n  int hp = 100;\n  void hit(int d) { hp -= d; }\n};' },
+  { title: '22. Constructor Init List', code: 'struct Node {\n  int val;\n  Node(int v) : val(v) {}\n};' },
+  { title: '23. Std Map Key Lookup', code: 'std::map<std::string, int> mp;\nmp["py"] = 30;' },
+  { title: '24. Unordered Set Insert', code: 'std::unordered_set<int> seen;\nseen.insert(42);' },
+  { title: '25. Unique Ptr Smart Memory', code: '#include <memory>\nauto p = std::make_unique<int>(99);' },
+  { title: '26. Lambda Expression', code: 'auto sq = [](int x) { return x * x; };\nstd::cout << sq(6);' },
+  { title: '27. Structured Binding', code: 'auto [id, rank] = std::pair{7, "S"};' },
+  { title: '28. Try Catch Exception', code: 'try {\n  throw std::runtime_error("err");\n} catch (const std::exception &e) {}' },
+  { title: '29. Function Template', code: 'template <typename T>\nT maxOf(T a, T b) { return a > b ? a : b; }' },
+  { title: '30. Std Accumulate Sum', code: '#include <numeric>\nint total = std::accumulate(v.begin(), v.end(), 0);' },
+];
+
+const javaRaw: RawLevel[] = [
+  // Easy (01-10 • 30s)
+  { title: '01. Hello World Println', code: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello Java");\n  }\n}' },
+  { title: '02. Int & Double Vars', code: 'int age = 21;\ndouble score = 95.5;\nSystem.out.println(age);' },
+  { title: '03. String & Boolean', code: 'String tag = "Rookie";\nboolean ready = true;' },
+  { title: '04. Final Constant', code: 'final int MAX_HP = 100;\nSystem.out.println(MAX_HP);' },
+  { title: '05. Explicit Type Cast', code: 'double val = 9.8;\nint whole = (int) val;' },
+  { title: '06. Modulo Remainder', code: 'int rem = 23 % 5;\nSystem.out.println(rem);' },
+  { title: '07. Postfix Increment', code: 'int streak = 0;\nstreak++;\nSystem.out.println(streak);' },
+  { title: '08. Primitive Array', code: 'int[] nums = {10, 20, 30};\nSystem.out.println(nums[0]);' },
+  { title: '09. Array Length Property', code: 'String[] langs = {"Py", "JS", "Java"};\nSystem.out.println(langs.length);' },
+  { title: '10. String Concatenation', code: 'String name = "Aarav";\nSystem.out.println("Hi, " + name);' },
+
+  // Moderate (11-20 • 25s)
+  { title: '11. If Else Branch', code: 'int pts = 84;\nif (pts >= 50) {\n  System.out.println("Pass");\n} else {\n  System.out.println("Retry");\n}' },
+  { title: '12. Switch Expression', code: 'String tier = switch (rank) {\n  case 1 -> "S";\n  default -> "A";\n};' },
+  { title: '13. Standard For Loop', code: 'for (int i = 0; i < 3; i++) {\n  System.out.println(i);\n}' },
+  { title: '14. Enhanced For-Each', code: 'for (int n : nums) {\n  System.out.println(n);\n}' },
+  { title: '15. While Countdown', code: 'int n = 3;\nwhile (n > 0) {\n  System.out.println(n);\n  n--;\n}' },
+  { title: '16. String Equals Check', code: 'if (role.equals("admin")) {\n  System.out.println("OK");\n}' },
+  { title: '17. Uppercase & Trim', code: 'String clean = " java ".trim().toUpperCase();' },
+  { title: '18. ArrayList Add Item', code: 'ArrayList<String> list = new ArrayList<>();\nlist.add("Java");' },
+  { title: '19. Scanner Input Read', code: 'Scanner sc = new Scanner(System.in);\nint n = sc.nextInt();' },
+  { title: '20. StringBuilder Append', code: 'StringBuilder sb = new StringBuilder("Syntax");\nsb.append("Rush");' },
+
+  // Hard (21-30 • 20s)
+  { title: '21. Static Helper Method', code: 'public static int sum(int a, int b) {\n  return a + b;\n}' },
+  { title: '22. Class & Constructor', code: 'class Player {\n  String name;\n  Player(String name) { this.name = name; }\n}' },
+  { title: '23. Getter Encapsulation', code: 'private int score = 0;\npublic int getScore() { return score; }' },
+  { title: '24. Interface Implements', code: 'interface Playable { void start(); }\nclass Game implements Playable { public void start() {} }' },
+  { title: '25. HashMap Put & Get', code: 'HashMap<String, Integer> map = new HashMap<>();\nmap.put("java", 30);' },
+  { title: '26. HashSet Unique Items', code: 'Set<Integer> seen = new HashSet<>();\nseen.add(42);' },
+  { title: '27. Try Catch Guard', code: 'try {\n  int x = Integer.parseInt("abc");\n} catch (NumberFormatException e) {\n  x = 0;\n}' },
+  { title: '28. Lambda Comparator', code: 'list.sort((a, b) -> a.compareTo(b));' },
+  { title: '29. Stream Filter List', code: 'List<Integer> evens = nums.stream()\n  .filter(n -> n % 2 == 0).toList();' },
+  { title: '30. Java Record Type', code: 'public record RunStats(String lang, int wpm) {}' },
+];
+
 export const CAMPAIGNS: Record<LanguageId, CampaignLevel[]> = {
   python: buildLevels(pythonRaw),
   javascript: buildLevels(javascriptRaw),
   htmlcss: buildLevels(htmlcssRaw),
+  c: buildLevels(cRaw),
+  cpp: buildLevels(cppRaw),
+  java: buildLevels(javaRaw),
 };

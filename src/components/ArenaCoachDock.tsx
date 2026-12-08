@@ -1,4 +1,5 @@
-import { BookOpen, Bot, Sparkles } from 'lucide-react';
+import { BookOpen, Bot, ExternalLink, Sparkles } from 'lucide-react';
+import { LANGUAGE_META_MAP } from '../data/languageMeta';
 import { TOPIC_KNOWLEDGE } from '../data/topicKnowledge';
 import { useGame } from '../context/GameContext';
 
@@ -6,6 +7,7 @@ export function ArenaCoachDock() {
   const { typingState, aiCoach, setActiveModal } = useGame();
   const { lang, levelIndex } = typingState;
   const knowledge = TOPIC_KNOWLEDGE[lang][levelIndex];
+  const langMeta = LANGUAGE_META_MAP[lang];
 
   const {
     coachLang,
@@ -27,16 +29,28 @@ export function ArenaCoachDock() {
     >
       {/* Left Card — Topic Knowledge (Active from Round 1) */}
       <article className="neu-raised rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 shrink-0" style={{ color: 'var(--cyber-cyan)' }} />
             <h2 className="font-display text-sm sm:text-base font-bold">
               Topic Knowledge
             </h2>
           </div>
-          <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Round {levelIndex + 1} Concept
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Round {levelIndex + 1} Concept
+            </span>
+            <a
+              href={langMeta.docsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neu-keycap rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0"
+              style={{ color: 'var(--cyber-cyan)' }}
+            >
+              <span>{langMeta.docsLabel}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
 
         <div className="neu-inset rounded-xl p-4 flex flex-col gap-2.5 flex-1">
@@ -68,8 +82,17 @@ export function ArenaCoachDock() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Hinglish / English toggle */}
+            {/* Both / English / Hinglish toggle */}
             <div className="flex items-center gap-1" role="group" aria-label="Coach language">
+              <button
+                type="button"
+                onClick={() => setCoachLang('both')}
+                className={`neu-keycap rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                  coachLang === 'both' ? 'active-lang' : ''
+                }`}
+              >
+                Both
+              </button>
               <button
                 type="button"
                 onClick={() => setCoachLang('en')}

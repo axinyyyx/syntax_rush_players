@@ -85,7 +85,7 @@ export function TopHeader() {
           <MapIcon className="w-4 h-4 shrink-0" style={{ color: 'var(--cyber-cyan)' }} />
           <span>Map</span>
           <span className="font-code tabular-nums" style={{ color: 'var(--text-muted)' }}>
-            {clearedCount}/90
+            {clearedCount}/180
           </span>
         </button>
 

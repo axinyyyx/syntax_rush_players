@@ -236,6 +236,9 @@ export function useTypingEngine({
               python: 'PYTHON',
               javascript: 'JAVASCRIPT',
               htmlcss: 'HTMLCSS',
+              c: 'C',
+              cpp: 'CPP',
+              java: 'JAVA',
             };
 
             const runItem: RunHistoryItem = {

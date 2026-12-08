@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 interface ApiRequest {
   method?: string;
@@ -13,7 +13,7 @@ interface ApiResponse {
 
 interface CoachRequestBody {
   mode?: 'telemetry' | 'qa';
-  coachLang?: 'en' | 'hinglish';
+  coachLang?: 'both' | 'en' | 'hinglish';
   activeLang?: string;
   avgWpm?: number;
   avgAccuracy?: number;
@@ -51,7 +51,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       : ((req.body || {}) as CoachRequestBody);
 
   const mode = rawBody.mode === 'qa' ? 'qa' : 'telemetry';
-  const coachLang = rawBody.coachLang === 'hinglish' ? 'hinglish' : 'en';
+  const coachLang =
+    rawBody.coachLang === 'hinglish' || rawBody.coachLang === 'en' ? rawBody.coachLang : 'both';
   const activeLang =
     typeof rawBody.activeLang === 'string' ? rawBody.activeLang.slice(0, 20) : 'python';
   const avgWpm = Number(rawBody.avgWpm || 0);
@@ -59,10 +60,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const wpmDelta = Number(rawBody.wpmDelta || 0);
   const topMistakes = Array.isArray(rawBody.topMistakes) ? rawBody.topMistakes.slice(0, 5) : [];
   const runHistory = Array.isArray(rawBody.runHistory) ? rawBody.runHistory.slice(0, 8) : [];
-  const question = typeof rawBody.question === 'string' ? rawBody.question.trim().slice(0, 400) : '';
+  const question = typeof rawBody.question === 'string' ? rawBody.question.trim().slice(0, 500) : '';
 
   if (mode === 'qa' && !question) {
-    res.status(400).json({ error: 'Please enter a coaching question or pick a drill.' });
+    res.status(400).json({ error: 'Please enter a coaching question or pick a preset.' });
     return;
   }
 
@@ -75,11 +76,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         },
       },
     });
-
-    const languageInstruction =
-      coachLang === 'hinglish'
-        ? 'Respond in crisp, encouraging Hinglish (natural mix of Hindi words in Roman script and English coding terms).'
-        : 'Respond in crisp, encouraging English.';
 
     const telemetryContext = JSON.stringify({
       activeLanguage: activeLang,
@@ -99,25 +95,58 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const prompt =
       mode === 'qa'
-        ? `Student telemetry: ${telemetryContext}\n\nStudent question: ${question}\n\nGive a practical 3-4 sentence answer tailored to rookie developers practicing typing ${activeLang} syntax cleanly and quickly.`
-        : `Student telemetry: ${telemetryContext}\n\nGive a concise 3-bullet coaching plan covering: (1) their top mistyped keys, (2) speed vs accuracy balance based on their WPM delta, and (3) one micro-drill for the next round. Keep it under 90 words total.`;
+        ? `Student telemetry: ${telemetryContext}\n\nStudent question: ${question}\n\nAnswer the student's question thoroughly and practically for someone learning ${activeLang} and syntax typing speed. Provide the complete answer in BOTH clear English and natural Hinglish (Hindi in Roman script mixed with English coding terms).`
+        : `Student telemetry: ${telemetryContext}\n\nGive a concise 3-bullet coaching plan covering: (1) their top mistyped keys, (2) speed vs accuracy balance based on their WPM delta, and (3) one micro-drill for the next round. Keep each language version under 95 words.`;
 
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
       contents: prompt,
       config: {
-        systemInstruction: `You are the SYNTAX RUSH AI Typing & Syntax Coach for beginner programmers. ${languageInstruction} Never invent stats not present in telemetry.`,
+        systemInstruction:
+          'You are the SYNTAX RUSH AI Coding & Typing Coach for beginner programmers. Always return JSON with two fields: "english" and "hinglish". Never invent stats not present in telemetry.',
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            english: {
+              type: Type.STRING,
+              description: 'Clear, practical coaching answer in English.',
+            },
+            hinglish: {
+              type: Type.STRING,
+              description:
+                'Same coaching answer in natural Hinglish (Hindi words written in Roman script + English coding terms).',
+            },
+          },
+          required: ['english', 'hinglish'],
+        },
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
 
-    const advice = response.text?.trim();
-    if (!advice) {
+    const rawText = response.text?.trim();
+    if (!rawText) {
       res.status(502).json({ error: 'Empty response from Gemini Coach.' });
       return;
     }
 
-    res.status(200).json({ advice });
+    const parsed = JSON.parse(rawText) as { english?: string; hinglish?: string };
+    const english = (parsed.english || '').trim();
+    const hinglish = (parsed.hinglish || '').trim();
+
+    if (!english && !hinglish) {
+      res.status(502).json({ error: 'Incomplete response from Gemini Coach.' });
+      return;
+    }
+
+    const advice =
+      coachLang === 'hinglish'
+        ? hinglish || english
+        : coachLang === 'en'
+          ? english || hinglish
+          : `${english}\n\nHinglish:\n${hinglish}`;
+
+    res.status(200).json({ english, hinglish, advice });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Gemini request failed.';
     res.status(502).json({ error: message });
